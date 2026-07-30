@@ -12,6 +12,9 @@ pub enum EnvKnifeError {
     /// Wraps a YAML structural or syntax parse failure.
     Yaml(serde_yaml::Error),
 
+    /// Invalid or incomplete configuration (e.g. unknown screen profile).
+    Config(String),
+
     /// A system command (e.g. tmux, xrandr) either failed to spawn or
     /// exited with a non-zero status.
     ModuleFailure {
@@ -30,6 +33,7 @@ impl fmt::Display for EnvKnifeError {
         match self {
             EnvKnifeError::Io(source) => write!(f, "I/O error: {source}"),
             EnvKnifeError::Yaml(source) => write!(f, "YAML error: {source}"),
+            EnvKnifeError::Config(msg) => write!(f, "Config error: {msg}"),
             EnvKnifeError::ModuleFailure { module, code, stderr } => {
                 write!(
                     f,
@@ -49,7 +53,7 @@ impl std::error::Error for EnvKnifeError {
         match self {
             EnvKnifeError::Io(e) => Some(e),
             EnvKnifeError::Yaml(e) => Some(e),
-            EnvKnifeError::ModuleFailure { .. } => None,
+            EnvKnifeError::Config(_) | EnvKnifeError::ModuleFailure { .. } => None,
         }
     }
 }
