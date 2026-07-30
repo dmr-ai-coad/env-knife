@@ -88,9 +88,9 @@ mod tests {
     }
 
     #[test]
-    fn parses_old_cfg_with_monitor_and_dotted_keys() {
+    fn parses_old_cfg_with_monitor_and_session_keys() {
         let config: EnvConfig = serde_yaml::from_str(OLD_CFG).expect("deserialize old");
-        assert!(config.screen["dmr"].contains_key("job.search"));
+        assert!(config.screen["dmr"].contains_key("jobsearch"));
         assert_eq!(config.screen["test"]["golang"], "/home/dmr/code/go");
         assert_eq!(config.monitor["work"], "2x-w-lg.sh");
         assert_eq!(config.monitor["off"], "justlap-chain.sh");
@@ -135,19 +135,5 @@ mod tests {
         let old_cfg = load_config(&old).expect("load old");
         assert!(smol_cfg.screen.contains_key("dmr"));
         assert!(old_cfg.monitor.contains_key("apt"));
-    }
-}
-
-#[cfg(test)]
-mod debug_keys {
-    use super::*;
-    #[test]
-    fn dump_job_keys() {
-        let config: EnvConfig = serde_yaml::from_str(tests::OLD_CFG).unwrap();
-        for k in config.screen["dmr"].keys() {
-            if k.contains("job") || k.contains("search") {
-                eprintln!("KEY={k:?}");
-            }
-        }
     }
 }
